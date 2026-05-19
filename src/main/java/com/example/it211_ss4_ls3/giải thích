@@ -1,0 +1,81 @@
+So sánh @PathVariable và @RequestParam
+Tiêu chí	@PathVariable	@RequestParam
+Vị trí trên URL	Nằm trực tiếp trong đường dẫn URL	Nằm sau dấu ?
+Mục đích sử dụng	Định danh tài nguyên cụ thể	Lọc, tìm kiếm hoặc truyền tham số phụ
+Ví dụ thực tế	/api/v1/movies/M001	/api/v1/movies?genre=Sci-Fi
+Vì sao dùng @PathVariable cho định danh tài nguyên?
+
+Ví dụ:
+
+GET /api/v1/movies/M001
+
+Trong trường hợp này:
+
+M001
+
+là ID duy nhất của một bộ phim cụ thể.
+
+RESTful API quy ước rằng:
+
+tài nguyên cụ thể
+ID duy nhất
+object riêng biệt
+
+sẽ nằm trực tiếp trên path URL.
+
+Code:
+
+@GetMapping("/movies/{movieId}")
+public Movie getMovieById(@PathVariable String movieId)
+
+Spring Boot sẽ lấy giá trị M001 từ URL và gán vào biến movieId.
+
+Vì sao dùng @RequestParam cho lọc/tìm kiếm?
+
+Ví dụ:
+
+GET /api/v1/movies?genre=Sci-Fi
+
+Ở đây:
+
+genre=Sci-Fi
+
+không phải ID duy nhất của một bộ phim.
+
+Nó chỉ là điều kiện lọc danh sách.
+
+Một thể loại có thể có nhiều phim khác nhau.
+
+Vì vậy nên dùng query parameter (@RequestParam).
+
+Code:
+
+@GetMapping("/movies")
+public List<Movie> getMoviesByGenre(@RequestParam String genre)
+
+Spring Boot sẽ lấy giá trị Sci-Fi từ query parameter.
+
+Tại sao không thể hoán đổi cho nhau?
+
+Không nên dùng:
+
+/api/v1/movies?movieId=M001
+
+vì movieId là định danh tài nguyên, không phải điều kiện lọc.
+
+Cũng không nên dùng:
+
+/api/v1/movies/Sci-Fi
+
+để lọc thể loại vì Sci-Fi không đại diện cho một tài nguyên duy nhất.
+
+Thiết kế RESTful chuẩn hơn
+Lấy chi tiết một phim
+GET /api/v1/movies/M001
+
+→ dùng @PathVariable
+
+Lọc phim theo thể loại
+GET /api/v1/movies?genre=Sci-Fi
+
+→ dùng @RequestParam
